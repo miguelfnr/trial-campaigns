@@ -11,7 +11,7 @@ class Campaign extends Model
 
     protected $fillable = ['subject', 'body', 'contact_list_id', 'status', 'scheduled_at'];
 
-    
+
     protected $casts = [
         'status' => 'string',
     ];
@@ -24,6 +24,16 @@ class Campaign extends Model
     public function sends(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(CampaignSend::class);
+    }
+
+    public function refreshStatus(): void
+    {
+        if ($this->sends()->where('status', 'pending')->exists()) {
+            $this->update(['status' => 'sending']);
+            return;
+        }
+
+        $this->update(['status' => 'sent']);
     }
 
     public function getStatsAttribute(): array

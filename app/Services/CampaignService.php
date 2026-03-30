@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Jobs\SendCampaignEmail;
 use App\Models\Campaign;
 use App\Models\CampaignSend;
+use Illuminate\Support\Facades\Log;
 
 class CampaignService
 {
@@ -28,6 +29,11 @@ class CampaignService
         }
 
         $campaign->update(['status' => 'sending']);
+        Log::info('$campaign - ',[$campaign->sends()->where('status', 'pending')->count()]);
+        $pending = $campaign->sends()->where('status', 'pending')->count();
+        if($pending === 0){
+            $campaign->update(['status' => 'sent']);
+        }
     }
 
     public function buildPayload(Campaign $campaign, array $extra = []): array

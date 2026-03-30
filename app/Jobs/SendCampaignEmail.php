@@ -21,23 +21,23 @@ class SendCampaignEmail implements ShouldQueue
 
     public function handle(): void
     {
-        $send = CampaignSend::find($this->campaignSendId);
+        $send = CampaignSend::with(['contact', 'campaign'])->find($this->campaignSendId);
 
-        if (!$send) {
+        if (!$send || !$send->contact || !$send->campaign) {
+            Log::error('Invalid send record', ['send_id' => $this->campaignSendId]);
             return;
         }
 
         try {
             $this->sendEmail($send->contact->email, $send->campaign->subject, $send->campaign->body);
-
             $send->update(['status' => 'sent']);
-
+            $send->campaign->refreshStatus();
         } catch (\Exception $e) {
             $send->update([
                 'status'        => 'failed',
                 'error_message' => $e->getMessage(),
             ]);
-
+            $send->campaign->refreshStatus();
             Log::error('Campaign send failed', ['send_id' => $send->id, 'error' => $e->getMessage()]);
         }
     }
@@ -45,5 +45,10 @@ class SendCampaignEmail implements ShouldQueue
     private function sendEmail(string $to, string $subject, string $body): void
     {
         Log::info("Sending email to {$to}: {$subject}");
+
+        $send = CampaignSend::find($this->campaignSendId);
+        if($send){
+            $send->update(['status' => 'sent']);
+        }
     }
 }

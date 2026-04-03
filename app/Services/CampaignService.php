@@ -29,7 +29,7 @@ class CampaignService
         }
 
         $campaign->update(['status' => 'sending']);
-        Log::info('$campaign - ',[$campaign->sends()->where('status', 'pending')->count()]);
+
         $pending = $campaign->sends()->where('status', 'pending')->count();
         if($pending === 0){
             $campaign->update(['status' => 'sent']);

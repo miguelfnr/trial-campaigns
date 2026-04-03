@@ -45,10 +45,5 @@ class SendCampaignEmail implements ShouldQueue
     private function sendEmail(string $to, string $subject, string $body): void
     {
         Log::info("Sending email to {$to}: {$subject}");
-
-        $send = CampaignSend::find($this->campaignSendId);
-        if($send){
-            $send->update(['status' => 'sent']);
-        }
     }
 }

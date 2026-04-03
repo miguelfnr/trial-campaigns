@@ -19,6 +19,8 @@ class Kernel extends ConsoleKernel
                 ->where('scheduled_at', '<=', now())
                 ->get();
 
+            Log::info("Scheduler running: dispatching {$scheduledCampaigns->count()} draft campaigns.");
+
             foreach ($scheduledCampaigns as $campaign) {
                 $service->dispatch($campaign);
             }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Campaign extends Model
 {
@@ -21,7 +22,7 @@ class Campaign extends Model
         return $this->belongsTo(ContactList::class);
     }
 
-    public function sends(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function sends(): HasMany
     {
         return $this->hasMany(CampaignSend::class);
     }
@@ -38,13 +39,11 @@ class Campaign extends Model
 
     public function getStatsAttribute(): array
     {
-        $sends = $this->sends;
-
         return [
-            'pending' => $sends->where('status', 'pending')->count(),
-            'sent'    => $sends->where('status', 'sent')->count(),
-            'failed'  => $sends->where('status', 'failed')->count(),
-            'total'   => $sends->count(),
+            'pending' => $this->sends()->where('status', 'pending')->count(),
+            'sent'    => $this->sends()->where('status', 'sent')->count(),
+            'failed'  => $this->sends()->where('status', 'failed')->count(),
+            'total'   => $this->sends()->count(),
         ];
     }
 }
